@@ -10,7 +10,7 @@ Mon Radar est une application Android et un site installable pour suivre les emp
 4. Les fiches publiques sont enregistrées dans `data/opportunities.json`. L’application applique les critères du profil et calcule le score localement.
 5. Sur Android, l’interface, le profil et les favoris sont dans l’APK. À l’ouverture, il garde les fiches déjà enregistrées sur le téléphone et télécharge les plus récentes depuis le site statique lorsqu’Internet est disponible. Les notifications Firebase ciblent les thèmes `domaine × ville` auxquels le téléphone a choisi de s’abonner.
 
-Les six cartes présentes dans le prototype sont fictives et portent la mention « Exemple ». Les flux RSS officiels de RMO Côte d’Ivoire et de Sagemcom (filtré sur la Côte d’Ivoire) sont configurés. La collecte démarre après le déploiement du workflow ; la clé Claude active les résumés et les secrets Firebase activent les alertes.
+Les six cartes présentes dans le prototype sont fictives et portent la mention « Exemple ». Sagemcom (filtré sur la Côte d’Ivoire) est le seul flux actif ; RMO reste en pause jusqu’à autorisation écrite. La collecte démarre après le déploiement du workflow ; la clé Claude active les résumés et les secrets Firebase activent les alertes.
 
 ## Identité et critères
 
@@ -48,7 +48,7 @@ Le workflow GitHub Actions peut aussi créer un APK de test sans Android Studio 
 
 ## Ajouter des sources
 
-Consulte d’abord [SOURCES.md](SOURCES.md). RMO Côte d’Ivoire annonce un flux RSS sur sa page officielle d’offres ; Sagemcom propose également des flux RSS et une sélection du pays. Ces deux flux sont inscrits dans `feeds.json`. Le portail de la Fonction publique ivoirienne publie des concours, mais aucun flux RSS/Atom public n’a été confirmé pendant l’inventaire. Google Alerts documente des alertes par e-mail ; la documentation consultée ne confirme pas de flux RSS. Trouver d’autres sources ivoiriennes et des portails de bourses reste nécessaire.
+Consulte d’abord [SOURCES.md](SOURCES.md). Sagemcom propose des flux RSS et une sélection du pays ; ce flux est inscrit dans `feeds.json`. RMO reste hors collecte jusqu’à autorisation écrite. Le portail de la Fonction publique ivoirienne publie des concours, mais aucun flux RSS/Atom public n’a été confirmé pendant l’inventaire. Google Alerts documente des alertes par e-mail ; la documentation consultée ne confirme pas de flux RSS. Trouver d’autres sources ivoiriennes et des portails de bourses reste nécessaire.
 
 Avant d’ajouter une source, confirme qu’elle publie officiellement un RSS/Atom ou une API et autorise la lecture automatisée. Le collecteur consulte aussi `robots.txt` avant chaque flux et l’ignore si la lecture n’est pas permise ou si le fichier ne peut pas être vérifié. N’ajoute pas une page HTML comme si c’était un flux et ne contourne ni connexion ni mesure anti-robot. Les sites qui ne proposent qu’une page web nécessitent un connecteur dédié, examiné séparément.
 
@@ -88,7 +88,7 @@ Place le contenu de ce dossier à la racine d’un dépôt GitHub, puis ajoute l
 
 Dans **Settings → Pages**, choisis **GitHub Actions** comme source de publication. Le workflow `scrape.yml` effectue ensuite la collecte, construit le site et le publie selon le calendrier de trois heures ou à la demande. L’APK interroge ensuite `data/opportunities.json` et `version.json` sur ce site ; il conserve les dernières annonces sur le téléphone pour les consulter hors connexion. Si tu utilises un domaine personnalisé ou une adresse Pages différente, définis la variable GitHub `GITHUB_PAGES_URL` avec son adresse HTTPS complète. GitHub Actions peut décaler une exécution planifiée ; ce n’est pas une veille à la seconde. Les Pages d’un dépôt privé dépendent de l’offre GitHub utilisée.
 
-Le flux RSS de RMO permet l’abonnement, mais cela ne donne pas automatiquement le droit de republier ses offres sur un site ouvert. Garde le dépôt privé pour ton usage personnel jusqu’à ce que les conditions de chaque source autorisent la republication ; l’accès à GitHub Pages depuis un dépôt privé dépend de l’offre GitHub. N’y place aucune clé privée ou information personnelle. Le fichier `.github/config/profile.json` a été retiré : le collecteur n’a plus besoin du profil.
+La disponibilité d’un flux RSS ne donne pas automatiquement le droit de republier ses annonces sur un site ouvert. Vérifie les conditions de chaque source avant la publication. Garde toutes les clés hors du dépôt. Le fichier `.github/config/profile.json` a été retiré : le collecteur n’a plus besoin du profil.
 
 ## Firebase et alertes Android
 

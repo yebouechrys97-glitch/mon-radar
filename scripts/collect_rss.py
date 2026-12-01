@@ -24,10 +24,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
 from ai_extraction import extract_opportunity
+from greenhouse_adapter import collect_greenhouse
 
 
 ROOT = Path(__file__).resolve().parents[1]
 FEEDS_PATH = ROOT / "feeds.json"
+GREENHOUSE_BOARDS_PATH = ROOT / "greenhouse-boards.json"
 TAXONOMY_PATH = ROOT / "taxonomy.json"
 OUTPUT_PATH = ROOT / "data" / "opportunities.json"
 STATE_PATH = ROOT / "data" / "collector-state.json"
@@ -295,8 +297,10 @@ def send_pending_notifications(records: list[dict]) -> int:
 def collect() -> int:
     config = read_json(FEEDS_PATH, {"feeds": []})
     feeds = config.get("feeds", [])
+    greenhouse_config = read_json(GREENHOUSE_BOARDS_PATH, {"boards": []})
+    greenhouse_boards = greenhouse_config.get("boards", [])
     taxonomy = read_json(TAXONOMY_PATH, {})
-    if not feeds:
+    if not feeds and not greenhouse_boards:
         print("Aucun flux configuré. Consulte SOURCES.md et ajoute uniquement un flux RSS/Atom confirmé.")
         return 0
 
@@ -351,6 +355,25 @@ def collect() -> int:
         if index + 1 < len(feeds):
             time.sleep(2)
 
+    greenhouse_records, greenhouse_errors = collect_greenhouse(greenhouse_boards, taxonomy)
+    for record in greenhouse_records:
+        old = records.get(record["id"])
+        if old:
+            for key in ("publishedAt", "description", "pushPending", "pushSentTopics"):
+                if not record.get(key) and old.get(key):
+                    record[key] = old[key]
+            if not record["description"]:
+                record["description"] = old.get("description", "")
+        else:
+            record["pushPending"] = True
+            record["pushSentTopics"] = []
+            new_count += 1
+        record["extractionHash"] = content_hash(record)
+        records[record["id"]] = record
+    for message in greenhouse_errors:
+        errors += 1
+        print(f"Greenhouse ignoré: {message}", file=sys.stderr)
+
     retained = []
     for record in records.values():
         timestamp = record.get("publishedAt", "")
@@ -404,7 +427,8 @@ def collect() -> int:
         json.dump(state_payload, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     print(f"Veille terminée : {new_count} nouvelle(s), {len(retained)} conservée(s), {sent} alerte(s) push envoyée(s), {errors} flux en erreur.")
-    return 1 if errors == len(feeds) else 0
+    configured_sources = len(feeds) + len(greenhouse_boards)
+    return 1 if configured_sources and errors == configured_sources else 0
 
 
 if __name__ == "__main__":

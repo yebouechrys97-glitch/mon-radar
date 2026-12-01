@@ -1,0 +1,29 @@
+{
+  "feeds": [
+    {
+      "name": "RMO Côte d’Ivoire",
+      "url": "https://www.rmo-jobcenter.com/flux-rss/filiales/cote-d-ivoire/offres.xml",
+      "type": "Emploi",
+      "domains": ["Autre"],
+      "cities": ["À vérifier"],
+      "place": "Lieu à vérifier",
+      "mode": "À vérifier",
+      "track": "Emploi",
+      "level": "À vérifier sur la source",
+      "terms": ["emploi", "recrutement", "Côte d’Ivoire"],
+      "deadlinePattern": "expire le\\s*(?P<date>\\d{1,2}/\\d{1,2}/\\d{4})"
+    },
+    {
+      "name": "Sagemcom — postes en Côte d’Ivoire",
+      "url": "https://careers.sagemcom.com/handlers/offerRss.ashx?LCID=1036&Rss_JobCountry=65",
+      "type": "Emploi",
+      "domains": ["Autre"],
+      "cities": ["À vérifier"],
+      "place": "Lieu à vérifier",
+      "mode": "À vérifier",
+      "track": "Emploi et stages",
+      "level": "À vérifier sur la source",
+      "terms": ["emploi", "stage", "Côte d’Ivoire"]
+    }
+  ]
+}

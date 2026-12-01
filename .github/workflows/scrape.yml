@@ -1,0 +1,75 @@
+name: Veille et publication de Mon Radar
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mon-radar-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v6
+
+      - name: Préparer Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Installer le service de notification
+        run: python -m pip install -r requirements.txt
+
+      - name: Collecter et extraire les nouveaux flux
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: python scripts/collect_rss.py
+
+      - name: Enregistrer les fiches publiques
+        run: |
+          git add -A data
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Mettre à jour les opportunités publiques"
+            git push
+          fi
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Installer les dépendances de l’application
+        run: npm install --no-audit --no-fund
+
+      - name: Construire le site public
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_PAGES_URL: ${{ vars.GITHUB_PAGES_URL }}
+        run: npm run build
+
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Préparer le site à publier
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/site
+
+      - name: Publier le site
+        id: deployment
+        uses: actions/deploy-pages@v4

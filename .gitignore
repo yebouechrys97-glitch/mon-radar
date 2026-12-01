@@ -1,0 +1,9 @@
+node_modules/
+.tools/
+dist/
+public/
+android/
+*.jks
+*.keystore
+__pycache__/
+*.py[cod]

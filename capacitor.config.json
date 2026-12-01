@@ -1,0 +1,11 @@
+{
+  "appId": "ci.monradar.app",
+  "appName": "Mon Radar",
+  "webDir": "dist/site",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": ["alert", "badge", "sound"]
+    }
+  }
+}

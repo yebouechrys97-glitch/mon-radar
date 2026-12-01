@@ -1,0 +1,6 @@
+{
+  "domains": ["Actuariat", "Assurance et risques", "Banque et finance", "Mathématiques", "Statistiques", "Data et intelligence artificielle", "Informatique", "Économie", "Comptabilité et audit", "Marketing et commerce", "Logistique", "Ressources humaines", "Santé", "Droit", "Agriculture", "Génie civil", "Communication", "Enseignement", "Autre"],
+  "levels": ["Baccalauréat", "BTS / DUT", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2", "Doctorat", "Diplôme d’ingénieur", "Autre", "À vérifier"],
+  "cities": ["Abidjan", "Bouaké", "Yamoussoukro", "San-Pédro", "Korhogo", "Daloa", "Man", "Gagnoa", "Abengourou", "Grand-Bassam", "À distance", "Partout en Côte d’Ivoire", "International", "À vérifier"],
+  "types": ["Emploi", "Stage", "Bourse", "Concours"]
+}

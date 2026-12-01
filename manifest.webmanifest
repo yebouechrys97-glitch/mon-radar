@@ -1,0 +1,14 @@
+{
+  "name": "Mon Radar — Opportunités",
+  "short_name": "Mon Radar",
+  "description": "Ton espace personnel pour suivre les emplois, stages, bourses et autres opportunités en Côte d’Ivoire.",
+  "lang": "fr-CI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -25,9 +25,10 @@ BOARD_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 def plain_text(value: object) -> str:
     if not isinstance(value, str):
         return ""
-    value = re.sub(r"<[^>]*>", " ", value)
-    value = html.unescape(re.sub(r"\s+", " ", value)).strip()
-    return value[:MAX_JOB_DESCRIPTION_CHARS]
+    decoded = html.unescape(value)
+    text = re.sub(r"<[^>]*>", " ", decoded)
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()[:MAX_JOB_DESCRIPTION_CHARS]
 
 
 def infer_cities(place: str, configured_cities: list, taxonomy: dict) -> list[str]:
@@ -39,10 +40,18 @@ def infer_cities(place: str, configured_cities: list, taxonomy: dict) -> list[st
         return ["Abidjan"] if "Abidjan" in allowed else ["À vérifier"]
     if "ivory coast" in normalized or "cote d ivoire" in normalized or "cote d'ivoire" in normalized:
         return ["Partout en Côte d’Ivoire"] if "Partout en Côte d’Ivoire" in allowed else ["À vérifier"]
-    for city in configured_cities:
-        if city in allowed:
+    for city in allowed:
+        normalized_city = unicodedata.normalize("NFD", city.casefold())
+        normalized_city = "".join(char for char in normalized_city if unicodedata.category(char) != "Mn")
+        if city not in {"À vérifier", "À distance", "Partout en Côte d’Ivoire", "International"} and normalized_city in normalized:
             return [city]
     return ["À vérifier"]
+
+
+def location_is_allowed(place: str, board: dict, taxonomy: dict) -> bool:
+    if board.get("includeUnknownLocations") is True:
+        return True
+    return "À vérifier" not in infer_cities(place, board.get("cities", []), taxonomy)
 
 
 def validate_board(config: dict) -> str:
@@ -56,7 +65,7 @@ def validate_board(config: dict) -> str:
 
 
 def fetch_jobs(token: str) -> list[dict]:
-    url = f"https://{API_HOST}/v1/boards/{token}/jobs"
+    url = f"https://{API_HOST}/v1/boards/{token}/jobs?content=true"
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     with urlopen(request, timeout=20) as response:
         data = response.read(MAX_RESPONSE_BYTES + 1)
@@ -135,6 +144,8 @@ def collect_greenhouse(boards: list[dict], taxonomy: dict) -> tuple[list[dict], 
             for job in jobs:
                 record = make_record(job, board, taxonomy)
                 if not record:
+                    continue
+                if not location_is_allowed(record["place"], board, taxonomy):
                     continue
                 published = record.get("publishedAt")
                 if published:

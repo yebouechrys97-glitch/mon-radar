@@ -1,6 +1,6 @@
 import unittest
 
-from greenhouse_adapter import infer_cities, make_record, validate_board
+from greenhouse_adapter import infer_cities, location_is_allowed, make_record, validate_board
 
 
 TAXONOMY = {
@@ -60,6 +60,12 @@ class GreenhouseAdapterTests(unittest.TestCase):
         self.assertEqual(infer_cities("Abidjan, Côte d'Ivoire", [], taxonomy), ["Abidjan"])
         self.assertEqual(infer_cities("Yamoussoukro, Côte d’Ivoire", [], taxonomy), ["Partout en Côte d’Ivoire"])
         self.assertEqual(infer_cities("Nigeria", [], taxonomy), ["À vérifier"])
+
+    def test_unknown_locations_need_explicit_board_opt_in(self):
+        board = {"cities": ["Abidjan"]}
+        self.assertFalse(location_is_allowed("Lagos, Nigeria", board, TAXONOMY))
+        board["includeUnknownLocations"] = True
+        self.assertTrue(location_is_allowed("Lagos, Nigeria", board, TAXONOMY))
 
 
 if __name__ == "__main__":

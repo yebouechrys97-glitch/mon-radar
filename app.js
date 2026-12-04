@@ -19,6 +19,19 @@ const demoOpportunities = [
   { id: "demo-06", type: "Emploi", title: "Assistant·e chargé·e d’études statistiques", company: "Bureau d’études · exemple", initials: "BE", mark: "sand", place: "Treichville, Abidjan", cities: ["Abidjan"], domains: ["Statistiques", "Mathématiques"], mode: "Hybride", deadline: "Exemple · 15 janv.", posted: 8, description: "Exemple de poste d’appui à des études statistiques : préparation de données, calculs, synthèse des résultats et production de rapports.", level: "Licence 2", requiredLevel: "Licence 2", track: "Statistiques · études", terms: ["statistiques", "mathématiques", "études", "données"], score: 79 }
 ];
 
+const employerDirectory = [
+  { name: "Sagemcom", area: "Technologie · télécommunications", description: "Site carrières officiel. Les offres et leur disponibilité sont à vérifier directement sur le portail.", url: "https://careers.sagemcom.com/" },
+  { name: "Orange", area: "Télécommunications · numérique", description: "Portail officiel de recrutement du groupe Orange. Consulte les postes et les filtres géographiques proposés.", url: "https://orange.jobs/" },
+  { name: "Fonction publique de Côte d’Ivoire", area: "Recrutement public · concours", description: "Portail officiel des concours et informations de recrutement du secteur public.", url: "https://www.fonctionpublique.gouv.ci/index.php/front-page/navigator/accueil?fp=inscription_concours" },
+  { name: "Jumia", area: "E-commerce · logistique · opérations", description: "Tableau officiel Jumia sur Greenhouse, avec des opportunités présentées pour la Côte d’Ivoire et l’Afrique.", url: "https://group.jumia.com/careers" }
+];
+
+const scholarshipCatalog = [
+  { name: "Erasmus Mundus — masters conjoints", area: "Programmes de master internationaux", description: "Répertoire officiel des masters conjoints. Les conditions et éventuelles bourses sont propres à chaque programme.", url: "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters" },
+  { name: "Bourses du DAAD", area: "Études et recherche en Allemagne", description: "Base officielle de recherche des bourses du DAAD. Les critères et périodes de candidature dépendent du programme.", url: "https://www.daad.de/en/studying-in-germany/scholarships/" },
+  { name: "Mastercard Foundation Scholars Program", area: "Programmes d’études partenaires", description: "Informations officielles sur le programme et ses établissements partenaires. Vérifie les modalités auprès de chaque établissement.", url: "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/" }
+];
+
 const defaultProfile = { name: "", city: "Abidjan", education: "Mathématiques appliquées", level: "Licence 2", specialty: "Actuariat", skills: ["Mathématiques appliquées", "Probabilités", "Statistiques"], domains: ["Actuariat", "Assurance et risques", "Mathématiques", "Statistiques"], types: ["Emploi", "Stage", "Bourse", "Concours"], minScore: 45 };
 const STORAGE_KEY = "mon-radar-profile-v1";
 const SAVED_KEY = "mon-radar-saved-v1";
@@ -72,6 +85,15 @@ function renderTaxonomyControls() {
   byId("domain-options").innerHTML = taxonomy.domains.map((domain) => `<label><input name="domains" value="${escapeHTML(domain)}" type="checkbox" /><span>${escapeHTML(domain)}</span></label>`).join("");
   citySelect.value = taxonomy.cities.includes(profile.city) ? profile.city : "Abidjan";
   levelSelect.value = taxonomy.levels.includes(profile.level) ? profile.level : "Licence 2";
+}
+
+function catalogCardTemplate(item) {
+  return `<article class="catalog-card"><div class="catalog-card-top"><span class="catalog-mark">${icon("briefcase")}</span><span class="catalog-label">Site officiel</span></div><h3>${escapeHTML(item.name)}</h3><span class="catalog-area">${escapeHTML(item.area)}</span><p>${escapeHTML(item.description)}</p><a class="catalog-link" href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">Consulter le site officiel ${icon("arrow")}</a></article>`;
+}
+
+function renderCatalogs() {
+  byId("employer-list").innerHTML = employerDirectory.map(catalogCardTemplate).join("");
+  byId("scholarship-list").innerHTML = scholarshipCatalog.map(catalogCardTemplate).join("");
 }
 
 function levelRank(value) {
@@ -430,6 +452,7 @@ async function checkForAppUpdate(publicationConfig = {}) {
 async function initialize() {
   let publicationConfig = {};
   renderTaxonomyControls();
+  renderCatalogs();
   if (location.protocol.startsWith("http")) {
     try {
       const response = await fetch("./taxonomy.json", { cache: "no-cache" });

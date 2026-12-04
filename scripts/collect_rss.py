@@ -24,10 +24,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
 from ai_extraction import extract_opportunity
+from greenhouse_adapter import collect_greenhouse, location_is_allowed
 
 
 ROOT = Path(__file__).resolve().parents[1]
 FEEDS_PATH = ROOT / "feeds.json"
+GREENHOUSE_BOARDS_PATH = ROOT / "greenhouse-boards.json"
 TAXONOMY_PATH = ROOT / "taxonomy.json"
 OUTPUT_PATH = ROOT / "data" / "opportunities.json"
 STATE_PATH = ROOT / "data" / "collector-state.json"
@@ -235,6 +237,29 @@ def content_hash(item: dict) -> str:
     return hashlib.sha256(source.encode("utf-8")).hexdigest()
 
 
+def reconcile_with_existing(record: dict, old: dict | None) -> dict:
+    if old:
+        for key in ("publishedAt", "description"):
+            if not record.get(key) and old.get(key):
+                record[key] = old[key]
+        for key in ("pushPending", "pushSentTopics"):
+            if key in old:
+                record[key] = old[key]
+        if old.get("extractionHash") == content_hash(record) and old.get("extractionVersion") == EXTRACTION_VERSION:
+            for key in ("type", "domains", "cities", "requiredLevel", "level", "place", "mode",
+                        "summaryPoints", "extractionHash", "extractionVersion"):
+                if key in old:
+                    record[key] = old[key]
+        else:
+            record["pushPending"] = True
+            record["pushSentTopics"] = []
+    else:
+        record["pushPending"] = True
+        record["pushSentTopics"] = []
+    record["extractionHash"] = content_hash(record)
+    return record
+
+
 def topic_slug(value: str) -> str:
     plain = unicodedata.normalize("NFD", str(value))
     plain = "".join(char for char in plain if unicodedata.category(char) != "Mn").lower()
@@ -295,13 +320,25 @@ def send_pending_notifications(records: list[dict]) -> int:
 def collect() -> int:
     config = read_json(FEEDS_PATH, {"feeds": []})
     feeds = config.get("feeds", [])
+    greenhouse_config = read_json(GREENHOUSE_BOARDS_PATH, {"boards": []})
+    greenhouse_boards = greenhouse_config.get("boards", [])
     taxonomy = read_json(TAXONOMY_PATH, {})
-    if not feeds:
+    if not feeds and not greenhouse_boards:
         print("Aucun flux configuré. Consulte SOURCES.md et ajoute uniquement un flux RSS/Atom confirmé.")
         return 0
 
     existing = read_json(OUTPUT_PATH, {"items": []})
     records = {item["id"]: item for item in existing.get("items", []) if item.get("id") and item.get("link")}
+    greenhouse_by_url = {
+        str(board.get("officialCareersUrl", "")).strip(): board
+        for board in greenhouse_boards if board.get("officialCareersUrl")
+    }
+    for record_id, record in list(records.items()):
+        if not record_id.startswith("greenhouse-"):
+            continue
+        board = greenhouse_by_url.get(str(record.get("officialCareersUrl", "")).strip())
+        if board and not location_is_allowed(str(record.get("place", "")), board, taxonomy):
+            records.pop(record_id, None)
     # L'état interne (hash d'extraction, alertes déjà envoyées) n'est pas dans le fichier public :
     # il vit dans collector-state.json pour qu'une annonce ne soit ni ré-extraite ni ré-notifiée.
     saved_state = read_json(STATE_PATH, {"items": {}}).get("items", {})
@@ -325,31 +362,25 @@ def collect() -> int:
                 if record["publishedAt"] and datetime.fromisoformat(record["publishedAt"].replace("Z", "+00:00")) < cutoff:
                     continue
                 old = records.get(record["id"])
-                if old:
-                    for key in ("publishedAt", "description", "pushPending", "pushSentTopics"):
-                        if not record.get(key) and old.get(key):
-                            record[key] = old[key]
-                    if not record["description"]:
-                        record["description"] = old.get("description", "")
-                    if old.get("extractionHash") == content_hash(record) and old.get("extractionVersion") == EXTRACTION_VERSION:
-                        for key in ("type", "domains", "cities", "requiredLevel", "level", "place", "mode", "summaryPoints", "extractionHash", "extractionVersion"):
-                            if key in old:
-                                record[key] = old[key]
-                    else:
-                        record["pushPending"] = True
-                        record["pushSentTopics"] = []
-                else:
-                    record["pushPending"] = True
-                    record["pushSentTopics"] = []
+                if not old:
                     new_count += 1
-                record["extractionHash"] = content_hash(record)
-                records[record["id"]] = record
+                records[record["id"]] = reconcile_with_existing(record, old)
             print(f"Flux traité : {feed.get('name', 'Source sans nom')}")
         except (HTTPError, URLError, ET.ParseError, TimeoutError, OSError, ValueError, KeyError) as exc:
             errors += 1
             print(f"Flux ignoré ({feed.get('name', 'sans nom')}): {exc}", file=sys.stderr)
         if index + 1 < len(feeds):
             time.sleep(2)
+
+    greenhouse_records, greenhouse_errors = collect_greenhouse(greenhouse_boards, taxonomy)
+    for record in greenhouse_records:
+        old = records.get(record["id"])
+        if not old:
+            new_count += 1
+        records[record["id"]] = reconcile_with_existing(record, old)
+    for message in greenhouse_errors:
+        errors += 1
+        print(f"Greenhouse ignoré: {message}", file=sys.stderr)
 
     retained = []
     for record in records.values():
@@ -404,7 +435,8 @@ def collect() -> int:
         json.dump(state_payload, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     print(f"Veille terminée : {new_count} nouvelle(s), {len(retained)} conservée(s), {sent} alerte(s) push envoyée(s), {errors} flux en erreur.")
-    return 1 if errors == len(feeds) else 0
+    configured_sources = len(feeds) + len(greenhouse_boards)
+    return 1 if configured_sources and errors == configured_sources else 0
 
 
 if __name__ == "__main__":

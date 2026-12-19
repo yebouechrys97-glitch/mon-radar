@@ -1,0 +1,12 @@
+{
+  "boards": [
+    {
+      "name": "Jumia",
+      "boardToken": "jumia",
+      "officialCareersUrl": "https://group.jumia.com/careers",
+      "domains": ["Marketing et commerce", "Logistique", "Ressources humaines", "Autre"],
+      "cities": [],
+      "terms": ["jumia", "e-commerce", "Côte d’Ivoire"]
+    }
+  ]
+}

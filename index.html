@@ -49,6 +49,11 @@
           <button class="side-link category-side-link" data-side-filter="Bourse" type="button"><span class="category-dot dot-scholarship"></span>Bourses</button>
           <button class="side-link category-side-link" data-side-filter="Concours" type="button"><span class="category-dot dot-other"></span>Concours & autres</button>
         </nav>
+        <nav class="side-nav catalog-nav" aria-label="Explorer les ressources">
+          <a class="side-link" href="#employeurs"><span class="category-dot dot-job"></span>Annuaire employeurs</a>
+          <a class="side-link" href="#catalogue-bourses"><span class="category-dot dot-scholarship"></span>Catalogue de bourses</a>
+          <a class="side-link" href="#proposer"><span class="category-dot dot-other"></span>Proposer une piste</a>
+        </nav>
 
         <div class="sidebar-bottom">
           <div class="sidebar-note">
@@ -131,6 +136,33 @@
             <div class="opportunity-list" id="opportunity-list" aria-live="polite"></div>
             <div class="empty-state" id="empty-state" hidden><div class="empty-illustration"><svg><use href="#i-search" /></svg></div><h3>Aucune piste pour ce filtre</h3><p>Essaie un autre mot-clé ou élargis ta recherche.</p><button class="button-secondary" id="empty-reset" type="button">Voir toutes les opportunités</button></div>
             <div class="feed-footnote"><span class="footnote-dot"></span>Ton profil reste sur cet appareil. Vérifie chaque offre sur le site d’origine ; aucune candidature n’est envoyée depuis Mon Radar.</div>
+          </section>
+
+          <section class="catalog-section" id="employeurs" aria-labelledby="employers-heading">
+            <div class="catalog-heading">
+              <div><div class="section-kicker">SITES OFFICIELS</div><h2 id="employers-heading">Annuaire d’employeurs</h2></div>
+              <p>Accède directement aux espaces carrières. La présence d’un lien ne signifie pas qu’un poste est ouvert.</p>
+            </div>
+            <div class="catalog-grid" id="employer-list"></div>
+          </section>
+
+          <section class="catalog-section" id="catalogue-bourses" aria-labelledby="scholarships-heading">
+            <div class="catalog-heading">
+              <div><div class="section-kicker">PROGRAMMES À EXPLORER</div><h2 id="scholarships-heading">Catalogue de bourses</h2></div>
+              <p>Les critères, calendriers et disponibilités varient selon les programmes. Vérifie-les auprès de l’organisme officiel.</p>
+            </div>
+            <div class="catalog-grid" id="scholarship-list"></div>
+            <p class="catalog-footnote">Ce catalogue est informatif : aucune bourse n’est présentée comme actuellement ouverte.</p>
+          </section>
+
+          <section class="submission-section" id="proposer" aria-labelledby="submission-heading">
+            <div>
+              <div class="section-kicker">CONTRIBUTION MANUELLE</div>
+              <h2 id="submission-heading">Proposer une offre à Mon Radar</h2>
+              <p>Tu peux envoyer un lien ou une description via le formulaire Google Forms officiel. La piste sera ensuite modérée sur Google avant toute éventuelle publication.</p>
+              <a class="button-primary submission-button" href="https://docs.google.com/forms/d/e/1FAIpQLSeC-SF4gViq4M4itZyolq0S2xDVAs3oLUo2u18oZYb42N9HpQ/viewform?usp=header" target="_blank" rel="noopener noreferrer">Ouvrir le formulaire <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            </div>
+            <div class="submission-notice"><span class="prototype-dot"></span><p><strong>Soumission externe</strong><br />Mon Radar ne reçoit pas automatiquement cette réponse. La validation et la publication restent manuelles.</p></div>
           </section>
 
           <footer class="page-footer"><span>Mon Radar <span class="footer-separator">·</span> conçu pour t’aider à avancer</span><button data-open-profile type="button">Préférences de recherche</button></footer>

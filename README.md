@@ -4,13 +4,25 @@ Mon Radar est une application Android et un site installable pour suivre les emp
 
 ## Fonctionnement
 
-1. Toutes les trois heures, GitHub Actions lit les flux RSS/Atom HTTPS inscrits dans `feeds.json`.
+1. Toutes les trois heures, GitHub Actions lit les flux RSS/Atom HTTPS inscrits dans `feeds.json` et les tableaux Greenhouse déclarés dans `greenhouse-boards.json`.
 2. Les doublons sont retirés par URL. Les annonces trop anciennes ou déjà expirées sont écartées.
 3. Claude extrait une seule fois les domaines, les villes, le niveau, le format et trois points factuels pour chaque annonce nouvelle ou modifiée. Il ne reçoit jamais le profil d’un utilisateur.
 4. Les fiches publiques sont enregistrées dans `data/opportunities.json`. L’application applique les critères du profil et calcule le score localement.
 5. Sur Android, l’interface, le profil et les favoris sont dans l’APK. À l’ouverture, il garde les fiches déjà enregistrées sur le téléphone et télécharge les plus récentes depuis le site statique lorsqu’Internet est disponible. Les notifications Firebase ciblent les thèmes `domaine × ville` auxquels le téléphone a choisi de s’abonner.
 
-Les six cartes présentes dans le prototype sont fictives et portent la mention « Exemple ». Sagemcom (filtré sur la Côte d’Ivoire) est le seul flux actif ; RMO reste en pause jusqu’à autorisation écrite. La collecte démarre après le déploiement du workflow ; la clé Claude active les résumés et les secrets Firebase activent les alertes.
+Les six cartes présentes dans le prototype sont fictives et portent la mention « Exemple ». Sagemcom (filtré sur la Côte d’Ivoire) est le seul flux RSS actif. Jumia est le seul tableau Greenhouse confirmé pour des opportunités concernant la Côte d’Ivoire. RMO reste en pause jusqu’à autorisation écrite. La collecte démarre après le déploiement du workflow ; la clé Claude active les résumés et les secrets Firebase activent les alertes.
+
+## Soumettre une opportunité
+
+L’application propose une section « Proposer une piste » qui ouvre le formulaire Google Forms destiné aux répondants. La soumission ouvre le formulaire externe ; aucune validation automatique ni ajout automatique au catalogue n’est effectué.
+
+Le propriétaire doit consulter et modérer les réponses directement dans Google Forms. Une feuille Google Sheets peut être liée manuellement depuis Google Forms si nécessaire, mais Mon Radar ne configure pas cette liaison et ne demande ni ne stocke les identifiants Google.
+
+## Adaptateurs d’offres
+
+Le collecteur peut lire l’API publique Greenhouse uniquement pour les tableaux listés dans `greenhouse-boards.json`. Chaque entrée doit fournir un nom officiel vérifiable, un `boardToken` correspondant au tableau employeur et une URL officielle HTTPS. Jumia est actuellement le seul employeur confirmé avec un tableau Greenhouse pour des postes concernant la Côte d’Ivoire. Les autres employeurs ne sont configurés que lorsqu’un lien officiel vérifiable existe. L’adaptateur ne gère pas les soumissions de candidatures ni les clés API.
+
+ReliefWeb requiert un `appname` approuvé sur chaque requête de lecture. L’étape manuelle restante consiste à demander cet identifiant via le [formulaire officiel ReliefWeb](https://docs.google.com/forms/d/e/1FAIpQLScR5EE_SBhweLLg_2xMCnXNbT6md4zxqIB00OL0yZWyrqX_Nw/viewform?usp=header) avec une adresse professionnelle officielle, puis à attendre la réponse de ReliefWeb. Mon Radar ne soumet aucune demande et n’active aucune collecte tant que l’approbation n’a pas été reçue.
 
 ## Identité et critères
 
